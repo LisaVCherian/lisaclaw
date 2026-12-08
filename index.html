@@ -80,16 +80,15 @@
   .msg.user { justify-content: flex-end; }
   .bubble { max-width: 85%; padding: 12px 15px; border-radius: 16px; font-size: 15px; line-height: 1.55;
             word-wrap: break-word; }
-  .bot .bubble { background: var(--bg); border: 1px solid var(--line); border-top-left-radius: 6px; }
+  .bot .bubble { padding: 4px 0; }
   .user .bubble { background: var(--ink); color: #fff; border-top-right-radius: 6px; }
   .bubble a { color: inherit; text-underline-offset: 2px; }
   .bubble p + p { margin-top: 8px; }
-  .bubble.error { background: var(--soft); border: 1px dashed var(--ink); }
+  .bubble.error { background: var(--soft); border: 1px dashed var(--ink); padding: 12px 15px; }
   .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 24px; }
   .chip { border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 13.5px;
           padding: 8px 13px; border-radius: 999px; cursor: pointer; transition: border-color .15s, transform .15s; }
   .chip:hover { border-color: var(--ink); transform: translateY(-1px); }
-  .chip.hot { border-color: var(--ink); font-weight: 600; }
   .typing span { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%;
                  background: var(--muted); animation: blink 1.2s infinite both; }
   .typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
@@ -141,6 +140,7 @@
   </button>
   <div class="side-label">History</div>
   <ul class="history" id="history"></ul>
+  <p class="side-foot">Built with Lyzr Agent Studio</p>
 </aside>
 <div class="backdrop" id="backdrop"></div>
 
@@ -166,7 +166,7 @@
         <button class="chip">Why should Lyzr hire her?</button>
         <button class="chip">Tell me about QUAKO</button>
         <button class="chip">How did she build her investor outreach agent?</button>
-        <button class="chip hot">Why shouldn't we hire Lisa?</button>
+        <button class="chip">Why shouldn't we hire Lisa?</button>
       </div>
       </div>
       <div id="chat" aria-live="polite"></div>
@@ -301,7 +301,7 @@
       if (!r.ok) {
         push('bot', data.error || 'Something went wrong. Please try again.', true);
       } else if (/^\[Content blocked/i.test(data.answer || '')) {
-        push('bot', "My safety filter flagged that one. Try rephrasing, for example: \"Why shouldn't we hire Lisa?\"", true);
+        push('bot', "Oops, that one tripped my guardrails. It's probably me being overcautious, not you.\n\nCould you try asking it a different way? I'm happy to talk about Lisa's work, her projects, or even why you shouldn't hire her.");
       } else {
         push('bot', data.answer);
       }

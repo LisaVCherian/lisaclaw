@@ -126,9 +126,42 @@
     .welcome br { display: none; }
     textarea { font-size: 16px; } /* below 16px, iPhones zoom the page when the box is tapped */
   }
+
+  /* Splash: rotating rays and halo around the L mark, then a shockwave and white flash into the page. */
+  #splash { position: fixed; inset: 0; z-index: 100; background: #000;
+            overflow: hidden; animation: splash-out .45s ease 1.5s forwards; }
+  #splash > * { position: absolute; inset: 0; margin: auto; }
+  #splash::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: 0;
+                   animation: splash-flash .35s ease-in 1.15s forwards; }
+  .sp-rays { width: 170vmax; height: 170vmax; inset: 50% auto auto 50% !important; margin: -85vmax 0 0 -85vmax !important; border-radius: 50%;
+             background: repeating-conic-gradient(rgba(255,255,255,.2) 0 5deg, transparent 5deg 18deg);
+             -webkit-mask: radial-gradient(circle, #000 0, transparent 55%); mask: radial-gradient(circle, #000 0, transparent 55%);
+             animation: sp-spin 14s linear infinite, sp-in .9s ease both; }
+  .sp-halo { width: 136px; height: 136px; border-radius: 50%;
+             background: conic-gradient(transparent 0 15%, #fff 55%, transparent 56%);
+             -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+             mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+             filter: drop-shadow(0 0 10px #fff); animation: sp-spin .9s linear infinite, sp-in .5s ease both; }
+  .sp-core { width: 72px; height: 72px; border-radius: 20px; background: #fff; color: #000; display: grid; place-items: center;
+             font-weight: 700; font-size: 36px; box-shadow: 0 0 70px 14px rgba(255,255,255,.55);
+             animation: sp-core 1.5s ease both; }
+  .sp-shock { width: 136px; height: 136px; border-radius: 50%; border: 3px solid #fff; opacity: 0;
+              box-shadow: 0 0 40px 6px rgba(255,255,255,.8), inset 0 0 40px 6px rgba(255,255,255,.8);
+              animation: sp-boom .6s cubic-bezier(.15,.7,.2,1) 1.1s forwards; }
+  @keyframes sp-spin { to { transform: rotate(360deg); } }
+  @keyframes sp-in { from { opacity: 0; } }
+  @keyframes sp-core { 0% { transform: scale(.6); opacity: 0; } 30% { transform: scale(1); opacity: 1; }
+                       72% { transform: scale(.92); } 100% { transform: scale(1.5); } }
+  @keyframes sp-boom { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(22); opacity: 0; } }
+  @keyframes splash-flash { to { opacity: 1; } }
+  @keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+  @media (prefers-reduced-motion: reduce) { #splash { display: none; } }
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true">
+  <div class="sp-rays"></div><div class="sp-halo"></div><div class="sp-shock"></div><div class="sp-core">L</div>
+</div>
 <aside class="sidebar" id="sidebar" aria-label="Chat history">
   <div class="brand">
     <button class="mark" id="expand" type="button" aria-label="Open sidebar" title="Open sidebar"><span>L</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
@@ -217,6 +250,49 @@
     return linked.split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
   }
 
+  // Easter egg: a message saying Lisa is hired makes confetti fall once the agent has replied.
+  // Questions ("Why should Lyzr hire her?") and negatives ("we won't hire her") don't count.
+  function soundsHired(text) {
+    const t = text.toLowerCase().replace(/[’`]/g, "'");
+    if (/\bwhen can (she|you|lisa) start\b/.test(t)) return true;
+    if (/\?\s*$/.test(t) || /^(why|should|would|could|can|will|how|what|when|who|is|are|do|does|did|if)\b/.test(t.trim())) return false;
+    if (/\b(not|never|no|don't|dont|won't|wont|can't|cant|shouldn't|wouldn't|isn't|aren't)\b/.test(t)) return false;
+    return /\bhired\b|\bhire (her|lisa|you|this)\b|\bhiring (her|lisa|you)\b|\b(got|gets|has|have) the job\b|\bjob is (hers|yours)\b|\boffer letter\b|\b(make|making|made|send|sending|sent) (her|lisa|you) an offer\b|\bwelcome (aboard|to lyzr|to the team)\b|\b(she's|you're|lisa's) in\b/.test(t);
+  }
+
+  function confetti() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = document.createElement('canvas');
+    c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90';
+    document.body.appendChild(c);
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const W = c.width = innerWidth * dpr, H = c.height = innerHeight * dpr;
+    const ctx = c.getContext('2d');
+    const shades = ['#000', '#000', '#444', '#888', '#bbb', '#fff'];
+    const bits = Array.from({ length: 170 }, () => ({
+      x: Math.random() * W, y: -Math.random() * H * 0.9 - 20,
+      w: (6 + Math.random() * 7) * dpr, h: (3 + Math.random() * 5) * dpr,
+      vy: (2.2 + Math.random() * 3.2) * dpr, vx: (Math.random() - 0.5) * 1.6 * dpr,
+      rot: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.25, sway: Math.random() * 6.3,
+      fill: shades[Math.floor(Math.random() * shades.length)],
+    }));
+    let last = performance.now();
+    (function frame(now) {
+      const k = Math.min((now - last) / 16.7, 3); last = now;
+      ctx.clearRect(0, 0, W, H);
+      let alive = false;
+      for (const b of bits) {
+        b.y += b.vy * k; b.sway += 0.05 * k; b.x += (b.vx + Math.sin(b.sway) * 0.9 * dpr) * k; b.rot += b.vr * k;
+        if (b.y < H + 30) alive = true;
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot);
+        ctx.fillStyle = b.fill; ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+        if (b.fill === '#fff') { ctx.strokeStyle = '#000'; ctx.lineWidth = dpr; ctx.strokeRect(-b.w / 2, -b.h / 2, b.w, b.h); }
+        ctx.restore();
+      }
+      if (alive) requestAnimationFrame(frame); else c.remove();
+    })(last);
+  }
+
   function bubble(role, html, extra = '') {
     const row = document.createElement('div');
     row.className = `msg ${role}`;
@@ -303,6 +379,7 @@
         push('bot', "Oops, that one tripped my guardrails. It's probably me being overcautious, not you.\n\nCould you try asking it a different way? I'm happy to talk about Lisa's work, her projects, or even why you shouldn't hire her.");
       } else {
         push('bot', data.answer);
+        if (target === current && soundsHired(question)) setTimeout(confetti, 300);
       }
     } catch {
       push('bot', "I couldn't reach the server. Please check your connection and try again.", true);
@@ -355,6 +432,7 @@
   input.addEventListener('input', autosize);
 
   renderChat(); renderHistory();
+  setTimeout(() => $('splash').remove(), 2100);
 </script>
 </body>
 </html>

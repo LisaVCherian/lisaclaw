@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LisaClaw · Ask about Lisa V Cherian</title>
+<meta name="description" content="LisaClaw is Lisa V Cherian's AI agent, built on Lyzr Agent Studio. Ask about her work, projects and fit.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='black'/><text x='50' y='72' font-family='Arial,sans-serif' font-weight='700' font-size='64' text-anchor='middle' fill='white'>L</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #ffffff; --ink: #000000; --muted: #6e6e6e; --line: #e4e4e4; --soft: #f4f4f4;
+    --side: #000000; --side-ink: #ffffff; --side-muted: #8c8c8c; --side-line: #262626; --side-hover: #1a1a1a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--ink); display: flex; height: 100dvh; overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; }
+
+  /* Sidebar */
+  .sidebar { width: 272px; flex-shrink: 0; background: var(--side); color: var(--side-ink);
+             display: flex; flex-direction: column; padding: 16px 12px; transition: width .18s; overflow: hidden; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 4px 16px; }
+  .mark { width: 32px; height: 32px; border-radius: 8px; border: 0; background: var(--side-ink); color: var(--side);
+          display: grid; place-items: center; font-weight: 700; font-size: 15px; flex-shrink: 0; cursor: default; }
+  .mark svg { display: none; width: 18px; height: 18px; }
+  .brand strong { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; flex: 1; white-space: nowrap; }
+  .collapse { width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--side-muted);
+              display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+  .collapse:hover { background: var(--side-hover); color: var(--side-ink); }
+  .collapse svg { width: 18px; height: 18px; }
+  .new-chat { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px; border-radius: 10px;
+              border: 1px solid var(--side-ink); background: var(--side-ink); color: var(--side);
+              font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity .15s; white-space: nowrap; }
+  .new-chat:hover { opacity: .85; }
+  .new-chat svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .side-label { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+                color: var(--side-muted); padding: 22px 8px 8px; }
+  .history { flex: 1; overflow-y: auto; list-style: none; margin: 0 -4px; padding: 0 4px; }
+  .history li { display: flex; align-items: center; border-radius: 8px; margin-bottom: 2px; }
+  .history li:hover { background: var(--side-hover); }
+  .history li.active { background: var(--side-line); }
+  .history .open { flex: 1; min-width: 0; text-align: left; background: none; border: 0; color: var(--side-ink);
+                   font-size: 13.5px; padding: 9px 4px 9px 10px; cursor: pointer;
+                   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .history .del { background: none; border: 0; color: var(--side-muted); cursor: pointer; font-size: 16px;
+                  line-height: 1; padding: 6px 9px; border-radius: 6px; opacity: 0; }
+  .history li:hover .del, .history .del:focus-visible { opacity: 1; }
+  .history .del:hover { color: var(--side-ink); }
+  .empty { font-size: 13px; color: var(--side-muted); padding: 4px 8px; line-height: 1.5; }
+  .side-foot { white-space: nowrap; border-top: 1px solid var(--side-line); padding: 12px 8px 0; font-size: 12px; color: var(--side-muted); }
+  .sidebar :focus-visible { outline: 2px solid var(--side-ink); outline-offset: 2px; }
+
+  /* Main column */
+  .app { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .col { width: 100%; max-width: 760px; margin: 0 auto; }
+  header { border-bottom: 1px solid var(--line); padding: 12px 16px; min-height: 61px;
+           display: flex; align-items: center; gap: 12px; }
+  .menu { display: none; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 9px;
+          width: 36px; height: 36px; cursor: pointer; place-items: center; flex-shrink: 0; }
+  .menu svg { width: 18px; height: 18px; }
+  header h1 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; flex: 1; min-width: 0;
+              white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .links { margin-left: auto; display: flex; gap: 8px; flex-shrink: 0; }
+  header .links a { font-size: 12.5px; font-weight: 500; color: var(--ink); text-decoration: none;
+                    border: 1px solid var(--line); padding: 7px 12px; border-radius: 999px; white-space: nowrap; }
+  header .links a:hover { border-color: var(--ink); }
+  main { flex: 1; overflow-y: auto; scroll-behavior: smooth; }
+  main .col { padding: 12px 20px 20px; min-height: 100%; display: flex; flex-direction: column; }
+  .welcome { margin: auto; padding: 24px 0; max-width: 680px; text-align: center; }
+  .welcome h2 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; }
+  .welcome p { font-size: 15px; line-height: 1.6; color: var(--muted); margin-top: 12px; }
+  .msg { display: flex; margin: 14px 0; }
+  .msg.user { justify-content: flex-end; }
+  .bubble { max-width: 85%; padding: 12px 15px; border-radius: 16px; font-size: 15px; line-height: 1.55;
+            word-wrap: break-word; }
+  .bot .bubble { background: var(--bg); border: 1px solid var(--line); border-top-left-radius: 6px; }
+  .user .bubble { background: var(--ink); color: #fff; border-top-right-radius: 6px; }
+  .bubble a { color: inherit; text-underline-offset: 2px; }
+  .bubble p + p { margin-top: 8px; }
+  .bubble.error { background: var(--soft); border: 1px dashed var(--ink); }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 24px; }
+  .chip { border: 1px solid var(--line); background: var(--bg); color: var(--ink); font-size: 13.5px;
+          padding: 8px 13px; border-radius: 999px; cursor: pointer; transition: border-color .15s, transform .15s; }
+  .chip:hover { border-color: var(--ink); transform: translateY(-1px); }
+  .chip.hot { border-color: var(--ink); font-weight: 600; }
+  .typing span { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%;
+                 background: var(--muted); animation: blink 1.2s infinite both; }
+  .typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
+  footer .col { padding: 12px 20px 18px; }
+  form { display: flex; gap: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 8px; }
+  form:focus-within { border-color: var(--ink); }
+  textarea { flex: 1; border: 0; outline: 0; resize: none; font: inherit; font-size: 15px; padding: 8px 8px;
+             max-height: 140px; background: transparent; color: var(--ink); }
+  button.send { border: 0; background: var(--ink); color: #fff; font-weight: 600; font-size: 14px;
+                padding: 0 18px; border-radius: 11px; cursor: pointer; }
+  button.send:disabled { opacity: .25; cursor: default; }
+  .note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .note a { color: var(--muted); }
+  .backdrop { display: none; }
+
+  @media (min-width: 761px) {
+    body.collapsed .sidebar { width: 56px; }
+    body.collapsed .brand strong, body.collapsed .collapse, body.collapsed .new-chat span,
+    body.collapsed .side-label, body.collapsed .history, body.collapsed .side-foot { display: none; }
+    body.collapsed .brand { padding: 4px 0 16px; }
+    body.collapsed .mark { cursor: pointer; }
+    body.collapsed .mark:hover span, body.collapsed .mark:focus-visible span { display: none; }
+    body.collapsed .mark:hover svg, body.collapsed .mark:focus-visible svg { display: block; }
+    body.collapsed .new-chat { width: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 8px; }
+  }
+  @media (max-width: 760px) {
+    .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 20; transform: translateX(-100%); transition: transform .2s; }
+    body.side-open .sidebar { transform: none; }
+    body.side-open .backdrop { display: block; position: fixed; inset: 0; z-index: 10; background: rgba(0, 0, 0, .45); }
+    .menu { display: grid; }
+    header .links a.hide-sm { display: none; }
+    .bubble { max-width: 92%; font-size: 14.5px; }
+    .welcome h2 { font-size: 20px; }
+    .welcome br { display: none; }
+  }
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar" aria-label="Chat history">
+  <div class="brand">
+    <button class="mark" id="expand" type="button" aria-label="Open sidebar" title="Open sidebar"><span>L</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+    <strong>LisaClaw</strong>
+    <button class="collapse" id="collapse" type="button" aria-label="Close sidebar" title="Close sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+  </div>
+  <button class="new-chat" id="newChat" type="button" title="New chat" aria-label="New chat">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    <span>New chat</span>
+  </button>
+  <div class="side-label">History</div>
+  <ul class="history" id="history"></ul>
+</aside>
+<div class="backdrop" id="backdrop"></div>
+
+<div class="app">
+  <header>
+    <button class="menu" id="menu" type="button" aria-label="Open chat history">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <h1 id="title"></h1>
+    <div class="links">
+      <a href="/resume.pdf" target="_blank" rel="noopener">View resume</a>
+      <a class="hide-sm" href="https://www.linkedin.com/in/lisa-v-cherian/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </header>
+
+  <main id="scroll">
+    <div class="col">
+      <div class="welcome" id="welcome">
+        <h2>Hi! I'm LisaClaw, Lisa's AI agent, hype manager<br> and unpaid intern.</h2>
+        <p>SivaClaw helped Lyzr draw $400M in investor interest. I'm aiming lower:<br> one job for Lisa, at Lyzr. Ask me anything about her!</p>
+      <div class="chips" id="chips">
+        <button class="chip">Who is Lisa, in 30 seconds?</button>
+        <button class="chip">Why should Lyzr hire her?</button>
+        <button class="chip">Tell me about QUAKO</button>
+        <button class="chip">How did she build her investor outreach agent?</button>
+        <button class="chip hot">Why shouldn't we hire Lisa?</button>
+      </div>
+      </div>
+      <div id="chat" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="col">
+      <form id="form">
+        <textarea id="input" rows="1" maxlength="500" placeholder="Ask anything about Lisa…" aria-label="Your question"></textarea>
+        <button class="send" id="send" type="submit" disabled>Send</button>
+      </form>
+      <p class="note">Answers come from an AI agent and may not be perfect. For anything important, <a href="https://www.linkedin.com/in/lisa-v-cherian/" target="_blank" rel="noopener">ask Lisa directly</a>.</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const scroller = $('scroll'), chat = $('chat'), form = $('form'), input = $('input'),
+        send = $('send'), chips = $('chips'), welcome = $('welcome'), historyList = $('history');
+  const STORE = 'lisaclaw-chats';
+
+  const makeId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join('');
+  // Each chat has its own id, which is also the session key sent to the server,
+  // so the agent's memory stays separate per conversation.
+  const newChat = () => ({ id: makeId(), title: '', messages: [], updated: Date.now() });
+
+  let chats = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) || '[]');
+    if (Array.isArray(saved)) chats = saved.filter(c => c && typeof c.id === 'string' && Array.isArray(c.messages) && c.messages.length);
+  } catch {}
+  let current = newChat();
+  const pending = new Set(); // ids of chats waiting on an answer
+
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(chats.slice(0, 50))); } catch {}
+  }
+
+  // Escape HTML, then allow **bold**, links and paragraphs.
+  function format(text) {
+    const esc = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const linked = esc
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\b([\w.+-]+@[\w-]+\.[\w.]+)\b/g, '<a href="mailto:$1">$1</a>')
+      .replace(/(^|\s)((?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[\w-]+\/?)/g,
+               (m, pre, url) => `${pre}<a href="${url.startsWith('http') ? url : 'https://' + url}" target="_blank" rel="noopener">${url}</a>`);
+    return linked.split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+  }
+
+  function bubble(role, html, extra = '') {
+    const row = document.createElement('div');
+    row.className = `msg ${role}`;
+    row.innerHTML = `<div class="bubble ${extra}">${html}</div>`;
+    chat.appendChild(row);
+  }
+
+  function renderChat() {
+    chat.innerHTML = '';
+    welcome.style.display = current.messages.length ? 'none' : '';
+    $('title').textContent = current.messages.length ? (current.title || 'Untitled chat') : '';
+    for (const m of current.messages) bubble(m.role, format(m.text), m.error ? 'error' : '');
+    if (pending.has(current.id)) bubble('bot', '<span class="typing"><span></span><span></span><span></span></span>');
+    scroller.scrollTop = scroller.scrollHeight;
+    updateSend();
+  }
+
+  function renderHistory() {
+    historyList.innerHTML = '';
+    if (!chats.length) {
+      historyList.innerHTML = '<li class="empty">No chats yet. Ask a question to start one.</li>';
+      return;
+    }
+    for (const c of [...chats].sort((a, b) => b.updated - a.updated)) {
+      const li = document.createElement('li');
+      if (c.id === current.id) li.className = 'active';
+      const open = document.createElement('button');
+      open.className = 'open'; open.type = 'button'; open.textContent = c.title || 'Untitled chat';
+      open.title = open.textContent;
+      open.addEventListener('click', () => select(c));
+      const del = document.createElement('button');
+      del.className = 'del'; del.type = 'button'; del.textContent = '×';
+      del.setAttribute('aria-label', `Delete chat: ${open.textContent}`);
+      del.addEventListener('click', () => remove(c));
+      li.append(open, del);
+      historyList.appendChild(li);
+    }
+  }
+
+  function select(c) {
+    current = c;
+    closeSidebar();
+    renderChat(); renderHistory();
+    input.focus();
+  }
+
+  function remove(c) {
+    chats = chats.filter(x => x !== c);
+    save();
+    if (c === current) current = newChat();
+    renderChat(); renderHistory();
+  }
+
+  function updateSend() {
+    send.disabled = pending.has(current.id) || !input.value.trim();
+  }
+
+  async function ask(question) {
+    question = question.trim();
+    const target = current; // the answer belongs to this chat even if the user switches away
+    if (!question || pending.has(target.id)) return;
+    if (!target.messages.length) {
+      target.title = question.length > 60 ? question.slice(0, 57) + '…' : question;
+      chats.push(target);
+    }
+    const push = (role, text, error = false) => {
+      target.messages.push({ role, text, error });
+      target.updated = Date.now();
+      save();
+    };
+    push('user', question);
+    pending.add(target.id);
+    renderChat(); renderHistory();
+    try {
+      const r = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: question, session: target.id }),
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        push('bot', data.error || 'Something went wrong. Please try again.', true);
+      } else if (/^\[Content blocked/i.test(data.answer || '')) {
+        push('bot', "My safety filter flagged that one. Try rephrasing, for example: \"Why shouldn't we hire Lisa?\"", true);
+      } else {
+        push('bot', data.answer);
+      }
+    } catch {
+      push('bot', "I couldn't reach the server. Please check your connection and try again.", true);
+    } finally {
+      pending.delete(target.id);
+      if (target === current) { renderChat(); input.focus(); }
+      renderHistory();
+    }
+  }
+
+  const closeSidebar = () => document.body.classList.remove('side-open');
+  $('menu').addEventListener('click', () => document.body.classList.toggle('side-open'));
+  $('backdrop').addEventListener('click', closeSidebar);
+  // Desktop: collapse to a rail with the L mark and a new-chat button. Mobile: the same button closes the drawer.
+  const setCollapsed = (on) => {
+    document.body.classList.toggle('collapsed', on);
+    try { localStorage.setItem('lisaclaw-collapsed', on ? '1' : ''); } catch {}
+  };
+  try { if (localStorage.getItem('lisaclaw-collapsed')) document.body.classList.add('collapsed'); } catch {}
+  $('collapse').addEventListener('click', () => {
+    if (document.body.classList.contains('side-open')) closeSidebar(); else setCollapsed(true);
+  });
+  $('expand').addEventListener('click', (e) => { setCollapsed(false); e.currentTarget.blur(); });
+  // Don't leave header buttons looking pressed after they open a new tab or the mail app.
+  document.querySelectorAll('header .links a').forEach(a => a.addEventListener('click', () => a.blur()));
+  $('newChat').addEventListener('click', () => {
+    if (current.messages.length) current = newChat();
+    closeSidebar();
+    renderChat(); renderHistory();
+    input.focus();
+  });
+
+  chips.addEventListener('click', (e) => {
+    const b = e.target.closest('.chip');
+    if (b) ask(b.textContent);
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (send.disabled) return;
+    const q = input.value; input.value = ''; autosize(); ask(q);
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
+  });
+  function autosize() {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+    updateSend();
+  }
+  input.addEventListener('input', autosize);
+
+  renderChat(); renderHistory();
+</script>
+</body>
+</html>
